@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modern Stopwatch</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: #000;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding-top: 40px;
+    }
+
+    .stopwatch {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      border: 2px solid #1e1e1e;
+      background: radial-gradient(#111, #000);
+      box-shadow: 0 0 40px #00aaff33;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dial {
+      position: absolute;
+      width: 2px;
+      height: 140px;
+      background: #00aaff;
+      top: 10px;
+      left: 50%;
+      transform-origin: bottom center;
+      transform: rotate(0deg);
+    }
+
+    .time-display {
+      font-size: 2em;
+      z-index: 2;
+    }
+
+    .controls {
+      margin-top: 30px;
+    }
+
+    .controls button {
+      background-color: #00aaff;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 1em;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .controls button:hover {
+      background-color: #008ecc;
+    }
+
+    .laps {
+      margin-top: 30px;
+      width: 300px;
+      max-height: 200px;
+      overflow-y: auto;
+      background: #111;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .laps ul {
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .laps li {
+      padding: 5px 10px;
+      border-bottom: 1px solid #333;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stopwatch">
+    <div class="dial" id="dial"></div>
+    <div class="time-display" id="timeDisplay">00:00.00</div>
+  </div>
+
+  <div class="controls">
+    <button onclick="startStopwatch()">▶️ Start</button>
+    <button onclick="pauseStopwatch()">⏸️ Pause</button>
+    <button onclick="resetStopwatch()">🔄 Reset</button>
+    <button onclick="recordLap()">🏁 Lap</button>
+  </div>
+
+  <div class="laps">
+    <ul id="lapList"></ul>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsed = 0;
+    let timerInterval;
+    let isRunning = false;
+
+    const display = document.getElementById('timeDisplay');
+    const dial = document.getElementById('dial');
+    const lapList = document.getElementById('lapList');
+
+    function formatTime(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+      const seconds = String(totalSeconds % 60).padStart(2, '0');
+      const milliseconds = String(ms % 1000).padStart(3, '0').substring(0, 2);
+      return `${minutes}:${seconds}.${milliseconds}`;
+    }
+
+    function update() {
+      const now = Date.now();
+      elapsed = now - startTime;
+      display.textContent = formatTime(elapsed);
+      const angle = (elapsed / 1000) % 60 * 6;
+      dial.style.transform = `rotate(${angle}deg)`;
+    }
+
+    function startStopwatch() {
+      if (isRunning) return;
+      isRunning = true;
+      startTime = Date.now() - elapsed;
+      timerInterval = setInterval(update, 30);
+    }
+
+    function pauseStopwatch() {
+      isRunning = false;
+      clearInterval(timerInterval);
+    }
+
+    function resetStopwatch() {
+      pauseStopwatch();
+      elapsed = 0;
+      display.textContent = '00:00.00';
+      dial.style.transform = 'rotate(0deg)';
+      lapList.innerHTML = '';
+    }
+
+    function recordLap() {
+      if (!isRunning) return;
+      const li = document.createElement('li');
+      li.textContent = `Lap ${lapList.children.length + 1}: ${formatTime(elapsed)}`;
+      lapList.prepend(li);
+    }
+  </script>
+</body>
+</html>
+
+
